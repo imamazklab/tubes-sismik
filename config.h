@@ -38,6 +38,7 @@ const uint32_t STA_TIMEOUT_MS     = 15000;
 const uint32_t RECONNECT_MS       = 10000;
 const uint32_t PORTAL_TIMEOUT_MS  = 180000UL;
 const uint32_t SNOOZE_MS          = 60000UL;
+const uint32_t MENU_IDLE_TIMEOUT_MS = 20000;   // kembali ke Home
 
 const uint32_t BEEP_MODE_MS       = 60;
 const uint32_t BEEP_OFF_MS        = 200;

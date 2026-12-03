@@ -203,6 +203,15 @@ void taskInputActuator(void *pvParameters) {
 
     buttonsTick(now);
 
+    // Timeout menu: kembali ke Home setelah 20 dtk tanpa aktivitas.
+    // Berlaku untuk semua halaman (setting maupun WiFi).
+    xSemaphoreTake(g_mutex, portMAX_DELAY);
+    if (g_state.page != PAGE_HOME && !g_state.portalActive &&
+        (now - g_state.lastBtnActivity) >= MENU_IDLE_TIMEOUT_MS) {
+      g_state.page = PAGE_HOME;
+    }
+    xSemaphoreGive(g_mutex);
+
     // Relay: emulasi tekan tombol humidifier.
     // Idle HIGH; "tekan" = LOW selama RELAY_PULSE_MS lalu kembali HIGH.
     if (gRelayPulseActive) {

@@ -1,6 +1,6 @@
 # Spesifikasi Sistem IoT Smart Humidifier (Auramist)
 
-> **Versi:** 2.0 — 28 November 2026
+> **Versi:** 2.1 — 3 Desember 2026
 > **Board:** ESP32-C6 + BME680 + LCD ST7789 240×240
 
 Dokumen ini merangkum arsitektur perangkat keras, pemetaan pin GPIO, protokol komunikasi, arsitektur **FreeRTOS (Single-Core RISC-V)**, struktur data Firebase, alur koneksi WiFi (Captive Portal), serta logika kendali sistem otomasi humidifier **Auramist**.
@@ -122,6 +122,7 @@ Catatan:
 | `ALARM_ON_MS` / `ALARM_PERIOD_MS` | 200 ms / 2200 ms | Pola alarm VOC |
 | `ALARM_CLEAR_MARGIN` | 10 kΩ | Histeresis pemulihan alarm |
 | `SNOOZE_MS` | 60000 ms | Durasi snooze |
+| `MENU_IDLE_TIMEOUT_MS` | 20000 ms | Kembali otomatis ke Home jika tidak ada aktivitas tombol |
 | `STA_TIMEOUT_MS` | 15000 ms | Batas waktu koneksi WiFi awal |
 | `RECONNECT_MS` | 10000 ms | Interval percobaan reconnect |
 | `PORTAL_TIMEOUT_MS` | 180000 ms | Auto-close portal |
@@ -173,6 +174,8 @@ Akses memakai **REST API** (`HTTPClient` + `WiFiClientSecure`, `setReuse(true)`)
 | **`config` (kirim)** | ESP32 → Firebase (`PATCH`) | **Seketika** saat setting diubah tombol | Antrean `qConfigSync` diproses task network |
 | **`history`** | ESP32 → Firebase (`POST`) | **5 menit (300 dtk)** | Sensor berhasil membaca |
 | **NTP** | ESP32 → `pool.ntp.org` | Sekali setelah connect | WiFi terhubung |
+
+> **Catatan timeout menu:** GET config mensyaratkan layar Home. Timeout 20 detik mengembalikan perangkat dari halaman setting/WiFi ke Home sehingga polling config dapat berjalan lagi.
 
 ### 6.2 Resolusi Konflik (Last-Write-Wins, Prioritas Lokal)
 
@@ -273,6 +276,7 @@ Relay diparalel dengan tombol fisik humidifier, sehingga setiap "tekan" membalik
 
 * `UP/DOWN` mengubah nilai: Setpoint ±1 %RH (20–90), Hysteresis ±1 % (1–10), VOC Limit ±10 kΩ (50–1000), Mode (UP=MANUAL/DOWN=AUTO), Buzzer (UP=ON/DOWN=OFF)
 * Keluar dari halaman Buzzer → simpan NVS + sinkron Firebase
+* **Timeout menu 20 dtk:** jika tidak ada aktivitas tombol selama **20 detik** di halaman mana pun selain Home (termasuk halaman WiFi), tampilan otomatis kembali ke Home. Timeout tidak berlaku saat portal aktif.
 * **Halaman WiFi (read-only):** hanya menampilkan **nama WiFi** dan **status Terhubung / Tidak terhubung**; pengelolaan WiFi (SSID/password) hanya lewat portal.
 
 **Tombol**
